@@ -1,0 +1,96 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { costOf, type Cost } from "./pricing.ts";
+
+/** T3 records these aliases as active tools, but hides them from the request sent to the model. */
+const T3_HIDDEN_ALIAS_PREFIX = "mcp__t3_code__";
+
+export type Session = {
+  readonly id: string;
+  readonly startedAt: string;
+  readonly cwd: string;
+  /** What was selected: a physical model, or a role such as `harness/scout`. */
+  readonly selected: string;
+  readonly calls: number;
+  readonly miss: number;
+  readonly hit: number;
+  readonly output: number;
+  readonly cost: Cost;
+  /** Calls to models without a known price. Their tokens count, their cost does not. */
+  readonly unpricedCalls: number;
+  /** Input tokens of the first request: the fixed price of starting a session. */
+  readonly startTokens: number;
+  /** Tools sent to the model with the first request. */
+  readonly declaredTools: number;
+  readonly maxContext: number;
+};
+
+type Usage = { input: number; output: number; cacheRead: number; cacheWrite?: number };
+type Entry = {
+  type?: string;
+  id?: string;
+  timestamp?: string;
+  cwd?: string;
+  provider?: string;
+  modelId?: string;
+  message?: { role?: string; model?: string; timestamp?: number; usage?: Usage; toolsAdded?: { name: string }[] };
+};
+
+/** Parse one Pi session file. Returns undefined when it holds no model calls. */
+export function parseSession(jsonl: string): Session | undefined {
+  let header: Entry = {};
+  let selected = "unknown";
+  let calls = 0, miss = 0, hit = 0, output = 0, unpricedCalls = 0;
+  let startTokens = 0, declaredTools = 0, maxContext = 0;
+  const cost = { miss: 0, hit: 0, output: 0, total: 0 };
+
+  for (const line of jsonl.split("\n")) {
+    if (line.trim() === "") continue;
+    let entry: Entry;
+    try {
+      entry = JSON.parse(line) as Entry;
+    } catch {
+      continue; // A running session can end in a half-written line.
+    }
+    if (entry.type === "session") header = entry;
+    if (entry.type === "model_change") selected = `${entry.provider}/${entry.modelId}`;
+    const message = entry.message;
+    if (message?.role === "system" && declaredTools === 0) {
+      declaredTools = message.toolsAdded?.filter((tool) => !tool.name.startsWith(T3_HIDDEN_ALIAS_PREFIX)).length ?? 0;
+    }
+    if (message?.role !== "assistant" || message.usage === undefined) continue;
+
+    const { usage } = message;
+    const tokens = { miss: usage.input + (usage.cacheWrite ?? 0), hit: usage.cacheRead, output: usage.output };
+    const context = tokens.miss + tokens.hit;
+    if (context + tokens.output === 0) continue; // Failed or aborted before the model answered.
+    if (calls++ === 0) startTokens = context;
+    miss += tokens.miss;
+    hit += tokens.hit;
+    output += tokens.output;
+    maxContext = Math.max(maxContext, context);
+
+    const priced = costOf(message.model ?? "", tokens, new Date(message.timestamp ?? entry.timestamp ?? 0));
+    if (priced === undefined) unpricedCalls++;
+    else {
+      cost.miss += priced.miss;
+      cost.hit += priced.hit;
+      cost.output += priced.output;
+      cost.total += priced.total;
+    }
+  }
+  if (calls === 0) return undefined;
+  return {
+    id: header.id ?? "unknown", startedAt: header.timestamp ?? "", cwd: header.cwd ?? "", selected,
+    calls, miss, hit, output, cost, unpricedCalls, startTokens, declaredTools, maxContext,
+  };
+}
+
+/** All sessions under a Pi session directory, oldest first. */
+export function readSessions(dir: string): Session[] {
+  return readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".jsonl"))
+    .map((file) => parseSession(readFileSync(join(dir, file), "utf8")))
+    .filter((session) => session !== undefined)
+    .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+}

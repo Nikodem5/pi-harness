@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { ALWAYS_DECLARED, T3_PREFIX } from "../src/tool-filter.ts";
+import { hasT3Extension, REPO, runPi, startFakeModel, startFakeT3, writeAgentDir, type ChatRequest, type McpTool, type Reply } from "./pi-lab.ts";
+
+const tool = (name: string, description: string): McpTool => ({ name, description, inputSchema: { type: "object", properties: {} } });
+const CATALOG = [
+  ...ALWAYS_DECLARED.map((name) => tool(name.slice(T3_PREFIX.length), "core")),
+  tool("html_render", "Render an html page as a visual"),
+  ...Array.from({ length: 40 }, (_, i) => tool(`filler_${i}`, `Unrelated number ${i}`)),
+];
+const ROLE = join(REPO, "test", "fixtures", "role.ts");
+const RENDER = `${T3_PREFIX}html_render`;
+const names = (request: ChatRequest | undefined) => (request?.tools ?? []).map((t) => t.function.name);
+const t3Names = (request: ChatRequest | undefined) => names(request).filter((name) => name.startsWith(T3_PREFIX));
+
+async function lab(packages: string[], replies: Reply[], runs: string[][], args: string[] = []) {
+  const root = mkdtempSync(join(tmpdir(), "pi-harness-"));
+  const cwd = join(root, "work");
+  mkdirSync(cwd);
+  const t3 = await startFakeT3(CATALOG);
+  const model = await startFakeModel(replies);
+  try {
+    writeAgentDir(join(root, "agent"), model.url, packages);
+    for (const prompts of runs) await runPi({ cwd, session: join(root, "s.jsonl"), t3Url: t3.url, agentDir: join(root, "agent"), prompts, args });
+    return model.requests;
+  } finally {
+    t3.close();
+    model.close();
+    rmSync(root, { recursive: true, force: true, maxRetries: 5 });
+  }
+}
+
+const options = { skip: hasT3Extension ? false : "T3 Code's Pi extension is not on this machine", concurrency: true };
+
+test("with T3's real extension", options, async (t) => {
+  await Promise.all([
+    t.test("without the harness, T3 declares its whole catalog", async () => {
+      const [first] = await lab([], [], [["hi"]]);
+      assert.equal(t3Names(first).length, CATALOG.length);
+    }),
+    t.test("T3 already defers its tools for a role (virtual model), with or without the harness", async () => {
+      for (const packages of [[ROLE], [ROLE, REPO]]) {
+        const [first] = await lab(packages, [], [["hi"]], ["--model", "lab/role"]);
+        const declared = names(first).filter((name) => /t3.code/.test(name));
+        assert.ok(declared.length <= 3, `declared: ${declared.join(" ")}`);
+        assert.ok(names(first).includes("tool_search"));
+      }
+    }),
+    t.test("with the harness, only core tools are declared, and a searched tool loads and stays", async () => {
+      const requests = await lab(
+        [REPO],
+        [{ call: "tool_search", args: { query: "render html page visual", limit: 1 } }, { call: RENDER, args: {} }, { text: "rendered" }],
+        [["show me", "again"], ["after a restart"]],
+      );
+      assert.equal(requests.length, 5);
+      assert.deepEqual(t3Names(requests[0]).sort(), [...ALWAYS_DECLARED].sort());
+      assert.ok(names(requests[0]).includes("tool_search") && names(requests[0]).includes("bash"));
+      const expected = [...ALWAYS_DECLARED, RENDER].sort();
+      for (const request of requests.slice(1)) assert.deepEqual(t3Names(request).sort(), expected);
+      assert.match(JSON.stringify(requests[2]?.messages.at(-1)), /ran html_render/);
+
+      // DeepSeek caches by prefix, so later requests must only append.
+      for (const [i, request] of requests.entries()) {
+        if (i < 2) continue; // Request 1 legitimately changes the tool list.
+        const before = requests[i - 1]!;
+        assert.deepEqual(request.tools, before.tools, `tools changed at request ${i}`);
+        assert.deepEqual(request.messages.slice(0, before.messages.length), before.messages, `history rewritten at request ${i}`);
+      }
+    }),
+  ]);
+});
