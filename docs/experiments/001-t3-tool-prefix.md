@@ -55,4 +55,4 @@ A Pi [virtual model](https://pi.dev) can act as a role with its own name, model 
 
 - Pi returns it in the model list that T3 reads, and it can be selected.
 - T3 defers its tools for virtual models without this harness, because their API type is not `openai-completions`.
-- T3 LISTING: PENDING
+- T3 lists it as a Pi model and offers it for delegation, after its next model refresh (about 5 minutes here). Running a delegated task on a role has not been tested yet.
