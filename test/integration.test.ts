@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -26,7 +26,8 @@ async function lab(packages: string[], replies: Reply[], runs: string[][], args:
   try {
     writeAgentDir(join(root, "agent"), model.url, packages);
     for (const prompts of runs) await runPi({ cwd, session: join(root, "s.jsonl"), t3Url: t3.url, agentDir: join(root, "agent"), prompts, args });
-    return model.requests;
+    const entries = readFileSync(join(root, "s.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    return { requests: model.requests, entries };
   } finally {
     t3.close();
     model.close();
@@ -39,19 +40,32 @@ const options = { skip: hasT3Extension ? false : "T3 Code's Pi extension is not 
 test("with T3's real extension", options, async (t) => {
   await Promise.all([
     t.test("without the harness, T3 declares its whole catalog", async () => {
-      const [first] = await lab([], [], [["hi"]]);
+      const { requests: [first] } = await lab([], [], [["hi"]]);
       assert.equal(t3Names(first).length, CATALOG.length);
     }),
     t.test("T3 already defers its tools for a role (virtual model), with or without the harness", async () => {
       for (const packages of [[ROLE], [ROLE, REPO]]) {
-        const [first] = await lab(packages, [], [["hi"]], ["--model", "lab/role"]);
+        const { requests: [first] } = await lab(packages, [], [["hi"]], ["--model", "lab/role"]);
         const declared = names(first).filter((name) => /t3.code/.test(name));
         assert.ok(declared.length <= 3, `declared: ${declared.join(" ")}`);
         assert.ok(names(first).includes("tool_search"));
       }
     }),
+    t.test("a compaction names its model, also for a role, and keeps earlier file lists", async () => {
+      const long = "word ".repeat(20_000); // Pi keeps the last 20k tokens, so "hi" gets summarized.
+      for (const args of [[], ["--model", "lab/role"]]) {
+        const replies = [{ call: "read", args: { path: "notes.txt" } }];
+        const { entries } = await lab([ROLE, REPO], replies, [["hi", long, "/compact", long, "/compact"]], args);
+        const compactions = entries.filter((entry) => entry.type === "compaction");
+        assert.equal(compactions.length, 2);
+        for (const { usage, details } of compactions) {
+          assert.ok(usage.output > 0);
+          assert.deepEqual(details, { readFiles: ["notes.txt"], modifiedFiles: [], summaryModel: "fake" });
+        }
+      }
+    }),
     t.test("with the harness, only core tools are declared, and a searched tool loads and stays", async () => {
-      const requests = await lab(
+      const { requests } = await lab(
         [REPO],
         [{ call: "tool_search", args: { query: "render html page visual", limit: 1 } }, { call: RENDER, args: {} }, { text: "rendered" }],
         [["show me", "again"], ["after a restart"]],

@@ -70,7 +70,7 @@ export function writeAgentDir(dir: string, modelUrl: string, packages: string[])
 
 export type RunOptions = { cwd: string; session: string; t3Url: string; prompts: string[]; agentDir?: string; args?: string[]; timeoutMs?: number };
 
-/** Launches Pi the way T3 does (RPC mode, T3's extension by flag) and sends prompts one at a time. */
+/** Launches Pi the way T3 does (RPC mode, T3's extension by flag) and sends prompts one at a time. `/compact` compacts. */
 export async function runPi({ cwd, session, t3Url, prompts, agentDir, args = [], timeoutMs = 40_000 }: RunOptions): Promise<void> {
   const child = spawn(process.execPath, [PI_CLI, "--mode", "rpc", "--session", session, ...args, "--extension", T3_EXTENSION], {
     cwd,
@@ -88,15 +88,15 @@ export async function runPi({ cwd, session, t3Url, prompts, agentDir, args = [],
     const next = () => {
       const message = pending.shift();
       if (message === undefined) child.stdin.end();
-      else child.stdin.write(`${JSON.stringify({ type: "prompt", message })}\n`);
+      else child.stdin.write(`${JSON.stringify(message === "/compact" ? { type: "compact" } : { type: "prompt", message })}\n`);
     };
     child.stderr.on("data", (chunk) => (stderr += chunk));
     child.stdout.on("data", (chunk) => {
       buffer += chunk;
       for (let end = buffer.indexOf("\n"); end >= 0; end = buffer.indexOf("\n")) {
-        const event = JSON.parse(buffer.slice(0, end)) as { type: string; success?: boolean; error?: string };
+        const event = JSON.parse(buffer.slice(0, end)) as { type: string; command?: string; success?: boolean; error?: string };
         buffer = buffer.slice(end + 1);
-        if (event.type === "agent_settled") next();
+        if (event.type === "agent_settled" || (event.command === "compact" && event.success)) next();
         if (event.type === "extension_error" || (event.type === "response" && event.success === false)) {
           failure = JSON.stringify(event);
           child.kill();

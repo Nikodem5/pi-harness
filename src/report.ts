@@ -21,6 +21,7 @@ const sessions = readSessions(values.dir).filter((session) => session.startedAt 
 
 const sum = (list: Session[], pick: (session: Session) => number) => list.reduce((total, item) => total + pick(item), 0);
 const usd = (value: number) => `$${value.toFixed(4)}`;
+const compactionUsd = (list: Session[]) => (sum(list, (s) => s.compactions) === 0 ? "-" : usd(sum(list, (s) => s.compactionCost)));
 const percent = (part: number, whole: number) => (whole === 0 ? "-" : `${((100 * part) / whole).toFixed(0)}%`);
 
 if (values.json) {
@@ -38,6 +39,7 @@ if (values.json) {
       "max ctx": s.maxContext,
       "cache hit": percent(s.hit, s.hit + s.miss),
       cost: usd(s.cost.total),
+      compaction: compactionUsd([s]),
     })),
   );
   const groups = Map.groupBy(sessions, (session) => session.selected);
@@ -50,6 +52,7 @@ if (values.json) {
         calls: sum(list, (s) => s.calls),
         "avg start tok": Math.round(sum(list, (s) => s.startTokens) / list.length),
         cost: usd(total),
+        compaction: compactionUsd(list),
         "uncached in": percent(sum(list, (s) => s.cost.miss), total),
         "cached in": percent(sum(list, (s) => s.cost.hit), total),
         output: percent(sum(list, (s) => s.cost.output), total),

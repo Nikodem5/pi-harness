@@ -19,7 +19,8 @@ Applies to new Pi sessions, including Pi threads in T3 Code.
 ## What it does
 
 - **Tool filter** (`src/extension.ts`, `src/tool-filter.ts`): hides T3 Code's optional tools until the model finds one with `tool_search`. To always declare another tool, add it to `ALWAYS_DECLARED`.
-- **Usage report** (`src/report.ts`): cost per session and per model, with DeepSeek's off-peak rates, which Pi's own cost figures ignore.
+- **Usage report** (`src/report.ts`): cost per session and per model, with DeepSeek's off-peak rates, which Pi's own cost figures ignore. Compaction has its own column.
+- **Compaction record** (`src/compaction.ts`): runs Pi's own compaction and saves which model wrote the summary, which Pi leaves out, so the report can price it.
 
 ```bash
 npm run report -- --days 7    # add --json for raw data

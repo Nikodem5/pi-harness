@@ -1,4 +1,5 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { compactWithModelName } from "./compaction.ts";
 import { filterTools, loadedBySearch } from "./tool-filter.ts";
 
 /** Read from the branch, not kept in memory, so resume, fork and /tree all stay correct. */
@@ -18,5 +19,10 @@ export default function piHarness(pi: ExtensionAPI) {
     const active = pi.getActiveTools();
     const next = filterTools({ active, loaded: toolsLoadedOnBranch(ctx) });
     if (next.length !== active.length) pi.setActiveTools(next);
+  });
+
+  pi.on("session_before_compact", async (event, ctx) => {
+    const compaction = await compactWithModelName(event, ctx, pi.getThinkingLevel());
+    return compaction && { compaction };
   });
 }

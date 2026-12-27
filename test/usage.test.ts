@@ -41,9 +41,23 @@ test("summarizes a session and tolerates a half-written last line", () => {
   const { cost, ...rest } = session;
   assert.deepEqual(rest, {
     id: "s1", startedAt: OFF_PEAK, cwd: "/w", selected: "harness/scout",
-    calls: 3, miss: 1205, hit: 1005, output: 35, unpricedCalls: 1, startTokens: 1000, declaredTools: 2, maxContext: 1200,
+    calls: 3, miss: 1205, hit: 1005, output: 35, compactions: 0, compactionCost: 0, unpricedCalls: 1, startTokens: 1000, declaredTools: 2, maxContext: 1200,
   });
   near(cost.total, (1200 * 0.15 + 1000 * 0.003 + 30 * 0.6) / 1e6);
+});
+
+test("adds a compaction to the cost at its own model's price", () => {
+  const compaction = { type: "compaction", id: "c1", timestamp: OFF_PEAK, usage: { input: 1000, output: 100, cacheRead: 0, cacheWrite: 0 } };
+  const parse = (entry?: object) => parseSession([assistant("deepseek-flash", 1000, 0, 10), ...(entry ? [entry] : [])].map((entry) => JSON.stringify(entry)).join("\n"));
+  const answers = parse()!.cost.total;
+  const flash = (1000 * 0.15 + 100 * 0.6) / 1e6;
+  const pro = (1000 * 0.66 + 100 * 1.98) / 1e6;
+  for (const [entry, expected] of [[{ ...compaction, details: { summaryModel: "deepseek-v4-pro" } }, pro], [compaction, flash]] as const) {
+    const session = parse(entry)!;
+    near(session.compactionCost, expected);
+    near(session.cost.total, answers + expected);
+    assert.deepEqual([session.calls, session.compactions, session.miss], [1, 1, 1000]);
+  }
 });
 
 test("ignores a session without model calls", () => {
