@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 226" width="760" height="226" role="img" aria-label="First request: 22,418 tokens without pi-thrift, 4,427 with it. Mean cost: $0.00368 to $0.00080 on a coding task, $0.00457 to $0.00207 on a task that needs a hidden tool." font-family="system-ui,-apple-system,Segoe UI,sans-serif"><rect width="760" height="226" fill="#0d1117"/><rect x="20" y="14" width="12" height="12" rx="3" fill="#e76624"/>
-<text x="38" y="25" font-size="13" font-weight="400" fill="#efefef">Without pi-thrift</text>
-<rect x="170" y="14" width="12" height="12" rx="3" fill="#338ced"/>
-<text x="188" y="25" font-size="13" font-weight="400" fill="#efefef">With pi-thrift</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 226" width="760" height="226" role="img" aria-label="First request: 22,418 tokens without the tool filter, 4,427 with it. Mean cost: $0.00368 to $0.00080 on a coding task, $0.00457 to $0.00207 on a task that needs a hidden tool." font-family="system-ui,-apple-system,Segoe UI,sans-serif"><rect width="760" height="226" fill="#0d1117"/><rect x="20" y="14" width="12" height="12" rx="3" fill="#e76624"/>
+<text x="38" y="25" font-size="13" font-weight="400" fill="#efefef">Without the tool filter</text>
+<rect x="190" y="14" width="12" height="12" rx="3" fill="#338ced"/>
+<text x="208" y="25" font-size="13" font-weight="400" fill="#efefef">With the tool filter</text>
 <text x="20" y="62" font-size="14" font-weight="600" fill="#efefef">Input tokens in the first request</text>
 <text x="400" y="62" font-size="14" font-weight="600" fill="#efefef">Mean cost per task</text>
 <text x="20" y="88" font-size="13" font-weight="400" fill="#9c9c9c">Coding task</text>

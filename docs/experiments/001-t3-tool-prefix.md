@@ -23,16 +23,16 @@ After T3 adds its tools, remove all but four from the declared set. They stay re
 `npm run bench:prefix`: the real Pi, T3's real extension and its recorded tool catalog, a fake T3 tool server, and live DeepSeek Flash. Two tasks, three runs per arm.
 
 - **code:** fix a one-line bug and run its check. Needs no T3 tool.
-- **hidden:** show an HTML chart in the chat. Needs a T3 tool that pi-thrift hides.
+- **hidden:** show an HTML chart in the chat. Needs a T3 tool that the filter hides.
 
 ## Result
 
 | Task | Arm | Passed | Start tokens | Mean cost | Range | Change |
 |---|---|---|---|---|---|---|
 | code | baseline | 3/3 | 22,418 | $0.00368 | $0.00366–0.00372 | |
-| code | pi-thrift | 3/3 | 4,427 | $0.00080 | $0.00079–0.00081 | **−78%** |
+| code | tool filter | 3/3 | 4,427 | $0.00080 | $0.00079–0.00081 | **−78%** |
 | hidden | baseline | 3/3 | 22,419 | $0.00457 | $0.00421–0.00499 | |
-| hidden | pi-thrift | 3/3 | 4,428 | $0.00207 | $0.00132–0.00308 | **−55%** |
+| hidden | tool filter | 3/3 | 4,428 | $0.00207 | $0.00132–0.00308 | **−55%** |
 
 Costs use off-peak rates. In all three hidden runs the model called `tool_search` first and found the right tool.
 
@@ -50,7 +50,7 @@ These are calculations from list prices, not measurements.
 | 15–16 calls | 2 | 11–40% |
 | Over 20 calls | 10 | 6–12%, one at 37% |
 
-**When a hidden tool is needed late.** Loading it makes one request miss the cache for the whole conversation. On DeepSeek Flash, that costs more than the filter has saved once the context passes about 25k tokens at call 20, or 36k at call 50. None of the 22 sessions used a tool that pi-thrift hides.
+**When a hidden tool is needed late.** Loading it makes one request miss the cache for the whole conversation. On DeepSeek Flash, that costs more than the filter has saved once the context passes about 25k tokens at call 20, or 36k at call 50. None of the 22 sessions used a tool that the filter hides.
 
 ## Limits
 
@@ -68,5 +68,5 @@ These are calculations from list prices, not measurements.
 A Pi [virtual model](https://pi.dev) can act as a role with its own name, model and thinking level.
 
 - Pi returns it in the model list that T3 reads, and it can be selected.
-- T3 defers its tools for virtual models without pi-thrift, because their API type is not `openai-completions`.
+- T3 defers its tools for virtual models without the filter, because their API type is not `openai-completions`.
 - T3 lists it as a Pi model and offers it for delegation, after its next model refresh, which took about 5 minutes. Running a delegated task on a role has not been tested yet.

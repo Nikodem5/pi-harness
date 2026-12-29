@@ -18,7 +18,7 @@ const names = (request: ChatRequest | undefined) => (request?.tools ?? []).map((
 const t3Names = (request: ChatRequest | undefined) => names(request).filter((name) => name.startsWith(T3_PREFIX));
 
 async function lab(packages: string[], replies: Reply[], runs: string[][], args: string[] = []) {
-  const root = mkdtempSync(join(tmpdir(), "pi-thrift-"));
+  const root = mkdtempSync(join(tmpdir(), "pi-toolbelt-"));
   const cwd = join(root, "work");
   mkdirSync(cwd);
   const t3 = await startFakeT3(CATALOG);
@@ -39,11 +39,11 @@ const options = { skip: hasT3Extension ? false : "T3 Code's Pi extension is not 
 
 test("with T3's real extension", options, async (t) => {
   await Promise.all([
-    t.test("without pi-thrift, T3 declares its whole catalog", async () => {
+    t.test("without pi-toolbelt, T3 declares its whole catalog", async () => {
       const { requests: [first] } = await lab([], [], [["hi"]]);
       assert.equal(t3Names(first).length, CATALOG.length);
     }),
-    t.test("T3 already defers its tools for a role (virtual model), with or without pi-thrift", async () => {
+    t.test("T3 already defers its tools for a role (virtual model), with or without pi-toolbelt", async () => {
       for (const packages of [[ROLE], [ROLE, REPO]]) {
         const { requests: [first] } = await lab(packages, [], [["hi"]], ["--model", "lab/role"]);
         const declared = names(first).filter((name) => /t3.code/.test(name));
@@ -64,7 +64,7 @@ test("with T3's real extension", options, async (t) => {
         }
       }
     }),
-    t.test("with pi-thrift, only core tools are declared, and a searched tool loads and stays", async () => {
+    t.test("with pi-toolbelt, only core tools are declared, and a searched tool loads and stays", async () => {
       const { requests } = await lab(
         [REPO],
         [{ call: "tool_search", args: { query: "render html page visual", limit: 1 } }, { call: RENDER, args: {} }, { text: "rendered" }],
