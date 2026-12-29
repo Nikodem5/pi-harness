@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "description": "Measured cost and context optimizations for the Pi coding agent running inside T3 Code",
+  "license": "MIT",
+  "repository": "github:Nikodem5/pi-harness",
   "type": "module",
   "keywords": ["pi-package"],
   "engines": { "node": ">=24" },
