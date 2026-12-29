@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 226" width="760" height="226" role="img" aria-label="First request: 22,418 tokens without pi-thrift, 4,427 with it. Mean cost: $0.00368 to $0.00080 on a coding task, $0.00457 to $0.00207 on a task that needs a hidden tool." font-family="system-ui,-apple-system,Segoe UI,sans-serif"><rect width="760" height="226" fill="#0d1117"/><rect x="20" y="14" width="12" height="12" rx="3" fill="#e76624"/>
+<text x="38" y="25" font-size="13" font-weight="400" fill="#efefef">Without pi-thrift</text>
+<rect x="170" y="14" width="12" height="12" rx="3" fill="#338ced"/>
+<text x="188" y="25" font-size="13" font-weight="400" fill="#efefef">With pi-thrift</text>
+<text x="20" y="62" font-size="14" font-weight="600" fill="#efefef">Input tokens in the first request</text>
+<text x="400" y="62" font-size="14" font-weight="600" fill="#efefef">Mean cost per task</text>
+<text x="20" y="88" font-size="13" font-weight="400" fill="#9c9c9c">Coding task</text>
+<path d="M20 98h246.0a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-246.0z" fill="#e76624"/>
+<text x="278.0" y="112" font-size="13" font-weight="400" fill="#efefef">22,418</text>
+<path d="M20 118h45.4a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-45.4z" fill="#338ced"/>
+<text x="77.4" y="132" font-size="13" font-weight="400" fill="#efefef">4,427</text>
+<path d="M20 94v46" stroke="#3a3a3a"/>
+<text x="20" y="158" font-size="13" font-weight="400" fill="#9c9c9c">Task that needs a hidden tool</text>
+<path d="M20 168h246.0a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-246.0z" fill="#e76624"/>
+<text x="278.0" y="182" font-size="13" font-weight="400" fill="#efefef">22,419</text>
+<path d="M20 188h45.4a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-45.4z" fill="#338ced"/>
+<text x="77.4" y="202" font-size="13" font-weight="400" fill="#efefef">4,428</text>
+<path d="M20 164v46" stroke="#3a3a3a"/>
+<text x="400" y="88" font-size="13" font-weight="400" fill="#9c9c9c">Coding task</text>
+<path d="M400 98h197.3a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-197.3z" fill="#e76624"/>
+<text x="609.3" y="112" font-size="13" font-weight="400" fill="#efefef">$0.00368</text>
+<path d="M400 118h39.8a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-39.8z" fill="#338ced"/>
+<text x="451.8" y="132" font-size="13" font-weight="400" fill="#efefef">$0.00080</text>
+<path d="M400 94v46" stroke="#3a3a3a"/>
+<text x="400" y="158" font-size="13" font-weight="400" fill="#9c9c9c">Task that needs a hidden tool</text>
+<path d="M400 168h246.0a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-246.0z" fill="#e76624"/>
+<text x="658.0" y="182" font-size="13" font-weight="400" fill="#efefef">$0.00457</text>
+<path d="M400 188h109.2a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-109.2z" fill="#338ced"/>
+<text x="521.2" y="202" font-size="13" font-weight="400" fill="#efefef">$0.00207</text>
+<path d="M400 164v46" stroke="#3a3a3a"/></svg>

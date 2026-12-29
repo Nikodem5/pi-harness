@@ -29,7 +29,7 @@ const assistant = (model: string, input: number, cacheRead: number, output: numb
 test("summarizes a session and tolerates a half-written last line", () => {
   const lines = [
     { type: "session", id: "s1", timestamp: OFF_PEAK, cwd: "/w" },
-    { type: "model_change", provider: "harness", modelId: "scout" },
+    { type: "model_change", provider: "team", modelId: "scout" },
     { type: "message", message: { role: "system", toolsAdded: [{ name: "read" }, { name: "mcp__t3-code__a" }, { name: "mcp__t3_code__a" }] } },
     assistant("deepseek-flash", 1000, 0, 10),
     assistant("deepseek-flash", 0, 0, 0),
@@ -40,7 +40,7 @@ test("summarizes a session and tolerates a half-written last line", () => {
   assert.ok(session);
   const { cost, ...rest } = session;
   assert.deepEqual(rest, {
-    id: "s1", startedAt: OFF_PEAK, cwd: "/w", selected: "harness/scout",
+    id: "s1", startedAt: OFF_PEAK, cwd: "/w", selected: "team/scout",
     calls: 3, miss: 1205, hit: 1005, output: 35, compactions: 0, compactionCost: 0, unpricedCalls: 1, startTokens: 1000, declaredTools: 2, maxContext: 1200,
   });
   near(cost.total, (1200 * 0.15 + 1000 * 0.003 + 30 * 0.6) / 1e6);
