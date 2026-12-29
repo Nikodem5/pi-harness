@@ -2,9 +2,9 @@
  * Live A/B of the T3 tool filter on DeepSeek Flash. Needs the package installed in Pi, a DeepSeek
  * key, and one recorded T3 session to take the real tool catalog from. Spends real money (cents).
  *
- *   baseline: T3's extension and Pi's tool_search, without installed packages. tool_search has to
+ *   baseline:  T3's extension and Pi's tool_search, without installed packages. tool_search has to
  *             be added back because --no-extensions disables built-in extensions as well.
- *   harness:  the installed configuration
+ *   pi-thrift: the installed configuration
  */
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -14,14 +14,14 @@ import { T3_PREFIX } from "../src/tool-filter.ts";
 import { REPO, runPi, startFakeT3, type McpTool } from "../test/pi-lab.ts";
 
 const REPEATS = 3;
-const ARMS = { baseline: ["--no-extensions", "--extension", "builtin:tool-search"], harness: [] } as const;
+const ARMS = { baseline: ["--no-extensions", "--extension", "builtin:tool-search"], "pi-thrift": [] } as const;
 const TASKS = {
   // Uses only built-in tools: the common case.
   code: {
     prompt: "sum.js has a bug. Fix it, run `node check.js` to verify, then answer in one sentence.",
     passed: (_calls: string[], cwd: string) => readFileSync(join(cwd, "sum.js"), "utf8").includes("+"),
   },
-  // Needs a T3 tool that the harness hides: does the model find it?
+  // Needs a T3 tool that pi-thrift hides: does the model find it?
   hidden: {
     prompt: "Show me a visual here in the chat: a small HTML bar chart with values 3, 5 and 8.",
     passed: (calls: string[]) => calls.includes(`${T3_PREFIX}html_render`),

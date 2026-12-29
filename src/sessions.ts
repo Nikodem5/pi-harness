@@ -10,7 +10,7 @@ export type Session = {
   readonly id: string;
   readonly startedAt: string;
   readonly cwd: string;
-  /** What was selected: a physical model, or a role such as `harness/scout`. */
+  /** What was selected: a physical model, or a role such as `team/scout`. */
   readonly selected: string;
   /** Answers from the model. Compactions are counted separately. */
   readonly calls: number;

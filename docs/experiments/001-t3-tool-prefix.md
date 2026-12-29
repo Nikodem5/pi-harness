@@ -23,24 +23,38 @@ After T3 adds its tools, remove all but four from the declared set. They stay re
 `npm run bench:prefix`: the real Pi, T3's real extension and its recorded tool catalog, a fake T3 tool server, and live DeepSeek Flash. Two tasks, three runs per arm.
 
 - **code:** fix a one-line bug and run its check. Needs no T3 tool.
-- **hidden:** show an HTML chart in the chat. Needs a T3 tool the harness hides.
+- **hidden:** show an HTML chart in the chat. Needs a T3 tool that pi-thrift hides.
 
 ## Result
 
-| Task | Arm | Passed | Start tokens | Mean cost | Change |
-|---|---|---|---|---|---|
-| code | baseline | 3/3 | 22,418 | $0.00368 | |
-| code | harness | 3/3 | 4,427 | $0.00080 | **−78%** |
-| hidden | baseline | 3/3 | 22,419 | $0.00457 | |
-| hidden | harness | 3/3 | 4,428 | $0.00207 | **−55%** |
+| Task | Arm | Passed | Start tokens | Mean cost | Range | Change |
+|---|---|---|---|---|---|---|
+| code | baseline | 3/3 | 22,418 | $0.00368 | $0.00366–0.00372 | |
+| code | pi-thrift | 3/3 | 4,427 | $0.00080 | $0.00079–0.00081 | **−78%** |
+| hidden | baseline | 3/3 | 22,419 | $0.00457 | $0.00421–0.00499 | |
+| hidden | pi-thrift | 3/3 | 4,428 | $0.00207 | $0.00132–0.00308 | **−55%** |
 
 Costs use off-peak rates. In all three hidden runs the model called `tool_search` first and found the right tool.
+
+One real session in T3 Code afterwards matched the lab: 9 declared tools and 4,416 starting tokens.
+
+## Break-even
+
+These are calculations from list prices, not measurements.
+
+**Share of a session's cost.** The filter removes about 18k tokens from every request. They cost the full input price once, then the cached price on each later call. Applied to the 22 recorded sessions, that is 12% of the total cost:
+
+| Session length | Sessions | T3 tools' share of cost |
+|---|---|---|
+| Up to 12 calls | 10 | 41–75% |
+| 15–16 calls | 2 | 11–40% |
+| Over 20 calls | 10 | 6–12%, one at 37% |
+
+**When a hidden tool is needed late.** Loading it makes one request miss the cache for the whole conversation. On DeepSeek Flash, that costs more than the filter has saved once the context passes about 25k tokens at call 20, or 36k at call 50. None of the 22 sessions used a tool that pi-thrift hides.
 
 ## Limits
 
 - Three runs of two small tasks can show a large cost change, but not a small change in success rate.
-- The saving is a fixed amount per session, so its share shrinks in long sessions. Across the 22 recorded sessions, the T3 tools were roughly 13% of cost.
-- Loading a hidden tool changes the tool list at the start of the prompt, so that one request misses the cache for the whole conversation. Late in a long session this can cost more than it saved.
 - The T3 server was fake. Tool behaviour was not tested, only discovery and selection.
 
 ## Learned
@@ -54,5 +68,5 @@ Costs use off-peak rates. In all three hidden runs the model called `tool_search
 A Pi [virtual model](https://pi.dev) can act as a role with its own name, model and thinking level.
 
 - Pi returns it in the model list that T3 reads, and it can be selected.
-- T3 defers its tools for virtual models without this harness, because their API type is not `openai-completions`.
-- T3 lists it as a Pi model and offers it for delegation, after its next model refresh (about 5 minutes here). Running a delegated task on a role has not been tested yet.
+- T3 defers its tools for virtual models without pi-thrift, because their API type is not `openai-completions`.
+- T3 lists it as a Pi model and offers it for delegation, after its next model refresh, which took about 5 minutes. Running a delegated task on a role has not been tested yet.
