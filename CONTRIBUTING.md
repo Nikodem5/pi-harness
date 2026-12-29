@@ -32,8 +32,10 @@ To use your copy in Pi, run `pi install` with the path to the folder. The benchm
 | Folder | Contents |
 |---|---|
 | `src/` | The extension and its tools |
+| `skills/` | The factory: its skills and the script that runs it |
 | `test/` | Unit tests, and integration tests with the real Pi against fake servers |
 | `bench/` | Live benchmarks |
+| `GLOSSARY.md` | The words this project uses. Use them in code, docs and issues |
 | `docs/` | Guides, [design decisions](docs/design.md) and [experiments](docs/experiments/README.md) |
 
 ## Pull requests

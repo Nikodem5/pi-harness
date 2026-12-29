@@ -14,8 +14,9 @@
   "pi": { "extensions": ["./src/extension.ts"] },
   "scripts": {
     "check": "tsc",
-    "test": "node --test \"test/*.test.ts\"",
+    "test": "node --test \"test/**/*.test.ts\"",
     "report": "node src/report.ts",
+    "install:factory": "node skills/factory/scripts/install.ts",
     "bench:prefix": "node bench/t3-prefix.ts"
   },
   "peerDependencies": { "@earendil-works/pi-coding-agent": "*" },
