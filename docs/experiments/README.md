@@ -5,6 +5,7 @@ Claims about pi-toolbelt are tested here: whether a change makes Pi cheaper, fas
 | # | Question | Result | Status |
 |---|---|---|---|
 | [001](001-t3-tool-prefix.md) | Does hiding T3 Code's optional tools lower cost without breaking tasks? | First request 22.4k → 4.4k tokens. Cost −78% on a coding task, −55% when a hidden tool is needed. | Shipped |
+| [002](002-one-ticket.md) | Can a cheap worker build a real feature from a ticket, and where does the money go? | Yes, after one fix round. Worker $0.06, orchestrator about $5.59. All tests passed on a first attempt that had two bugs. | Case study, one run |
 
 ## How changes are tested
 
