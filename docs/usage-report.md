@@ -5,8 +5,8 @@ Shows what your recorded Pi sessions cost. It only reads the session files on yo
 ## Run it
 
 ```bash
-git clone https://github.com/Nikodem5/pi-thrift
-cd pi-thrift
+git clone https://github.com/Nikodem5/pi-toolbelt
+cd pi-toolbelt
 npm run report -- --days 7
 ```
 
@@ -49,4 +49,4 @@ Outside peak hours (01:00–04:00 and 06:00–10:00 UTC, Monday to Friday), ever
 - Other models have no price yet. Their calls are left out of the cost, and the report says how many there were. To add one, edit [`pricing.ts`](../src/pricing.ts).
 - Chinese public holidays are off-peak too, but aren't included, so cost on those days is overstated.
 - Prices are current ones. Sessions from before a price change are priced wrongly.
-- For sessions recorded without pi-thrift, a compaction is priced as the model that answered last.
+- For sessions recorded without pi-toolbelt, a compaction is priced as the model that answered last.

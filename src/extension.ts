@@ -12,7 +12,7 @@ function toolsLoadedOnBranch(ctx: ExtensionContext): Set<string> {
   return loaded;
 }
 
-export default function piThrift(pi: ExtensionAPI) {
+export default function piToolbelt(pi: ExtensionAPI) {
   // T3 adds its tools in its own before_agent_start handler. T3 is loaded with --extension, which
   // Pi loads before configured packages, so this handler runs after it.
   pi.on("before_agent_start", (_event, ctx) => {

@@ -12,4 +12,4 @@ Changes that users will notice. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
-- Renamed from pi-harness to pi-thrift
+- Renamed from pi-harness (briefly pi-thrift) to pi-toolbelt

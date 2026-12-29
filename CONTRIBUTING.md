@@ -1,13 +1,15 @@
 # Contributing
 
-Ideas, bug reports and experiments are welcome. For anything bigger than a small fix, open an issue first so we can agree on the approach.
+New tools, ideas, bug reports and experiments are welcome. For anything bigger than a small fix, open an issue first so we can agree on the approach.
 
 ## The main rule
 
-An optimization has to beat a baseline before it stays. If your change claims to save tokens or money, measure it:
+Every tool needs a reason: a real problem in Pi that it solves. Explain it in the tool's guide in `docs/`, along with when it doesn't help.
+
+If your change claims to make Pi cheaper, faster or better, measure it:
 
 1. Compare it with the current `main`, with the same tasks and model, and at least three runs each.
-2. Check that the tasks still pass. A cheaper run that fails is not a saving.
+2. Check that the tasks still pass. A cheaper or faster run that fails is not an improvement.
 3. Write it up in `docs/experiments/NNN-name.md`, including its limits. Start from the [template](docs/experiments/TEMPLATE.md).
 
 A result that shows no improvement is worth publishing too.
@@ -17,8 +19,8 @@ A result that shows no improvement is worth publishing too.
 You need Node.js 24 or newer.
 
 ```bash
-git clone https://github.com/Nikodem5/pi-thrift
-cd pi-thrift
+git clone https://github.com/Nikodem5/pi-toolbelt
+cd pi-toolbelt
 npm install
 npm run check          # types
 npm test               # unit and integration tests; free
@@ -29,7 +31,7 @@ To use your copy in Pi, run `pi install` with the path to the folder. The benchm
 
 | Folder | Contents |
 |---|---|
-| `src/` | The extension and the usage report |
+| `src/` | The extension and its tools |
 | `test/` | Unit tests, and integration tests with the real Pi against fake servers |
 | `bench/` | Live benchmarks |
 | `docs/` | Guides, [design decisions](docs/design.md) and [experiments](docs/experiments/README.md) |
