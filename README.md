@@ -11,7 +11,7 @@ Every change here has to beat a baseline in an experiment before it stays.
 ## Install
 
 ```bash
-pi install C:/path/to/pi-harness   # undo: pi remove C:/path/to/pi-harness
+pi install git:github.com/Nikodem5/pi-harness   # undo: pi remove git:github.com/Nikodem5/pi-harness
 ```
 
 Applies to new Pi sessions, including Pi threads in T3 Code.
@@ -36,3 +36,11 @@ npm run bench:prefix   # live A/B on DeepSeek Flash; costs about $0.03
 ```
 
 The integration tests need T3 Code's Pi extension on the machine and are skipped without it.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Every change goes through a pull request.
+
+## License
+
+[MIT](LICENSE)
