@@ -47,7 +47,7 @@ Nobody pushes to `main` directly, maintainers included.
 4. Give the PR a title that says what it does, like "Count compaction cost in the usage report". The title and description become the commit message.
 5. The `check` job must pass, and the branch must be up to date with `main`. PRs are squash-merged.
 
-The integration tests need T3 Code's Pi extension, so CI skips them. If you change the extension or the tool filter, run them on a machine with T3 Code, or say in the PR that you couldn't.
+CI runs the unit tests and the real-Pi integration tests (using a fake T3 extension), and skips only the check against T3 Code's real extension. If you change the extension or the tool filter, also run `npm test` on a machine with T3 Code, or say in the PR that you couldn't.
 
 ## Never commit
 

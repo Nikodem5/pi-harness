@@ -18,11 +18,14 @@ export type Session = {
   readonly miss: number;
   readonly hit: number;
   readonly output: number;
-  /** Everything that was paid for, compactions included. */
+  /** Everything that was paid for, compactions and branch summaries included. */
   readonly cost: Cost;
   readonly compactions: number;
   /** The part of `cost.total` spent on compactions. */
   readonly compactionCost: number;
+  readonly branchSummaries: number;
+  /** The part of `cost.total` spent on branch summaries. */
+  readonly branchSummaryCost: number;
   /** Calls to models without a known price. Their tokens count, their cost does not. */
   readonly unpricedCalls: number;
   /** Input tokens of the first request: the fixed price of starting a session. */
@@ -40,7 +43,9 @@ type Entry = {
   cwd?: string;
   provider?: string;
   modelId?: string;
-  /** On a compaction. An answer has its usage inside `message`. */
+  /** Model on a standalone `usage` entry (for example `cache_warm`). */
+  model?: string;
+  /** On a compaction, branch summary, or usage entry. An answer has its usage inside `message`. */
   usage?: Usage;
   details?: Partial<CompactionDetails>;
   message?: { role?: string; model?: string; timestamp?: number; usage?: Usage; toolsAdded?: { name: string }[] };
@@ -61,10 +66,10 @@ const tokensOf = (usage: Usage): Tokens => ({ miss: usage.input + (usage.cacheWr
 /** Parse one Pi session file. Returns undefined when it holds no model calls. */
 export function parseSession(jsonl: string): Session | undefined {
   let header: Entry = {};
-  let selected = "unknown";
+  const selectedModels = new Set<string>();
   let calls = 0, miss = 0, hit = 0, output = 0, unpricedCalls = 0;
   let startTokens = 0, declaredTools = 0, maxContext = 0;
-  let compactions = 0, compactionCost = 0, lastModel = "";
+  let compactions = 0, compactionCost = 0, branchSummaries = 0, branchSummaryCost = 0, lastModel = "";
   const cost = { miss: 0, hit: 0, output: 0, total: 0 };
 
   /** Adds one paid call to the cost and returns its price. */
@@ -83,11 +88,20 @@ export function parseSession(jsonl: string): Session | undefined {
 
   for (const entry of parseEntries(jsonl)) {
     if (entry.type === "session") header = entry;
-    if (entry.type === "model_change") selected = `${entry.provider}/${entry.modelId}`;
+    if (entry.type === "model_change" && entry.provider && entry.modelId) {
+      selectedModels.add(`${entry.provider}/${entry.modelId}`);
+    }
     if (entry.type === "compaction" && entry.usage !== undefined) {
       compactions++;
       // Sessions recorded without our extension do not say which model it was.
       compactionCost += pay(entry.details?.summaryModel ?? lastModel, tokensOf(entry.usage), entry.timestamp);
+    }
+    if (entry.type === "branch_summary" && entry.usage !== undefined) {
+      branchSummaries++;
+      branchSummaryCost += pay(entry.details?.summaryModel ?? lastModel, tokensOf(entry.usage), entry.timestamp);
+    }
+    if (entry.type === "usage" && entry.usage !== undefined) {
+      pay(entry.model ?? lastModel, tokensOf(entry.usage), entry.timestamp);
     }
     const message = entry.message;
     if (message?.role === "system" && declaredTools === 0) {
@@ -107,10 +121,18 @@ export function parseSession(jsonl: string): Session | undefined {
     pay(lastModel, tokens, message.timestamp ?? entry.timestamp);
   }
   if (calls === 0) return undefined;
+  const selected = selectedModels.size === 0 ? "unknown" : [...selectedModels].join(", ");
   return {
     id: header.id ?? "unknown", startedAt: header.timestamp ?? "", cwd: header.cwd ?? "", selected,
-    calls, miss, hit, output, cost, compactions, compactionCost, unpricedCalls, startTokens, declaredTools, maxContext,
+    calls, miss, hit, output, cost, compactions, compactionCost, branchSummaries, branchSummaryCost, unpricedCalls, startTokens, declaredTools, maxContext,
   };
+}
+
+function compareStartedAt(a: string, b: string): number {
+  const ta = Date.parse(a);
+  const tb = Date.parse(b);
+  if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) return ta - tb;
+  return a.localeCompare(b);
 }
 
 /** All sessions under a Pi session directory, oldest first. */
@@ -119,5 +141,5 @@ export function readSessions(dir: string): Session[] {
     .filter((file) => file.endsWith(".jsonl"))
     .map((file) => parseSession(readFileSync(join(dir, file), "utf8")))
     .filter((session) => session !== undefined)
-    .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+    .sort((a, b) => compareStartedAt(a.startedAt, b.startedAt));
 }
