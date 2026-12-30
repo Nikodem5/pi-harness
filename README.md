@@ -38,7 +38,7 @@ It works in new sessions, with nothing to configure. To try it once without inst
 | Pi | 1.11.0 |
 | Node.js | 24 or newer |
 | Models | DeepSeek Flash in live benchmarks |
-| Systems | Windows for everything; Linux for unit tests |
+| Systems | Windows for everything; Linux in CI for unit and real-Pi integration tests |
 
 ## Documentation
 

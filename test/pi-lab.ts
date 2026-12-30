@@ -68,17 +68,29 @@ export function writeAgentDir(dir: string, modelUrl: string, packages: string[])
   }));
 }
 
-export type RunOptions = { cwd: string; session: string; t3Url: string; prompts: string[]; agentDir?: string; args?: string[]; timeoutMs?: number };
+export type RunOptions = {
+  cwd: string;
+  session: string;
+  prompts: string[];
+  t3Url?: string;
+  extension?: string;
+  agentDir?: string;
+  args?: string[];
+  timeoutMs?: number;
+};
 
-/** Launches Pi the way T3 does (RPC mode, T3's extension by flag) and sends prompts one at a time. `/compact` compacts. */
-export async function runPi({ cwd, session, t3Url, prompts, agentDir, args = [], timeoutMs = 40_000 }: RunOptions): Promise<void> {
-  const child = spawn(process.execPath, [PI_CLI, "--mode", "rpc", "--session", session, ...args, "--extension", T3_EXTENSION], {
+/** Launches Pi in RPC mode and sends prompts one at a time. `/compact` compacts. */
+export async function runPi({ cwd, session, t3Url, extension = t3Url ? T3_EXTENSION : undefined, prompts, agentDir, args = [], timeoutMs = 40_000 }: RunOptions): Promise<void> {
+  const cliArgs = [PI_CLI, "--mode", "rpc", "--session", session, ...args, ...(extension ? ["--extension", extension] : [])];
+  const child = spawn(process.execPath, cliArgs, {
     cwd,
     env: {
       ...process.env,
       ...(agentDir === undefined ? {} : { PI_CODING_AGENT_DIR: agentDir }),
-      T3_MCP_URL: t3Url, T3_MCP_BEARER_TOKEN: "fake", T3_MCP_BROWSER_TOOLS: "1",
-      T3_PI_RUNTIME_MODE: "full-access", T3_PI_MCP_EXTENSION_PATH: T3_EXTENSION,
+      ...(t3Url === undefined ? {} : {
+        T3_MCP_URL: t3Url, T3_MCP_BEARER_TOKEN: "fake", T3_MCP_BROWSER_TOOLS: "1",
+        T3_PI_RUNTIME_MODE: "full-access", T3_PI_MCP_EXTENSION_PATH: extension ?? T3_EXTENSION,
+      }),
     },
   });
   const pending = [...prompts];

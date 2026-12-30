@@ -29,7 +29,7 @@ The first table has one row per session, the second has totals per model.
 | `start tok` | Input tokens of the first request: the fixed price of starting a session |
 | `max ctx` | The largest input of any call |
 | `cache hit` | Share of input tokens billed at the cheap cached price. A sudden drop means something changed early in the prompt. |
-| `cost` | Everything paid for, compactions included |
+| `cost` | Everything paid for, compactions and branch summaries included |
 | `compaction` | The part of `cost` spent on summarizing long sessions |
 | `uncached in`, `cached in`, `output` | How the cost splits by type of token |
 
