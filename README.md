@@ -3,7 +3,7 @@
 [![check](https://github.com/Nikodem5/pi-toolbelt/actions/workflows/check.yml/badge.svg)](https://github.com/Nikodem5/pi-toolbelt/actions/workflows/check.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Tools, features and plugins for the [Pi](https://pi.dev) coding agent, built in the open and backed by experiments.
+Makes [Pi](https://pi.dev) the best harness it can be for DeepSeek, built in the open and backed by experiments. Other model providers may follow.
 
 ## Why
 
@@ -18,9 +18,10 @@ So everything here comes with the reason it exists, and claims about cost, speed
 | [Tool filter](docs/tool-filter.md) | Hides T3 Code's optional tools until the model needs one | First request 22.4k → 4.4k tokens; [short coding task 78% cheaper](docs/experiments/001-t3-tool-prefix.md) |
 | [Usage report](docs/usage-report.md) | Shows what your Pi sessions cost, per session and model | Counts DeepSeek's off-peak discount, which Pi's own figures ignore |
 | [Compaction record](docs/design.md#compaction-record) | Saves which model wrote each session summary | Lets the usage report price summaries |
-| [Factory](docs/factory.md) | Turns an idea into a reviewed pull request, with a team of agents in T3 Code | First version; [what one ticket cost by hand](docs/experiments/002-one-ticket.md) |
 
 The project is young, and more tools are on the way. [Suggest one](https://github.com/Nikodem5/pi-toolbelt/issues/new/choose).
+
+Looking for the factory that turns an idea into a reviewed pull request? It has its own project: [ticket-factory](https://github.com/Nikodem5/ticket-factory).
 
 ## Install
 
@@ -43,7 +44,6 @@ It works in new sessions, with nothing to configure. To try it once without inst
 
 - [Tool filter](docs/tool-filter.md)
 - [Usage report](docs/usage-report.md)
-- [Factory](docs/factory.md)
 - [Glossary](GLOSSARY.md)
 - [Design decisions](docs/design.md)
 - [Experiments](docs/experiments/README.md): how changes are tested, and all results
@@ -55,4 +55,4 @@ Bug reports, ideas and experiments are welcome. Start with [CONTRIBUTING.md](CON
 
 ## License
 
-[MIT](LICENSE). The factory skills are adapted from Matt Pocock's, see the [notices](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE)

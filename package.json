@@ -2,7 +2,7 @@
   "name": "pi-toolbelt",
   "version": "0.1.0",
   "private": true,
-  "description": "Tools, features and plugins for the Pi coding agent, built in the open and backed by experiments",
+  "description": "Makes Pi a better harness for DeepSeek, built in the open and backed by experiments",
   "license": "MIT",
   "author": "Nikodem5",
   "repository": "github:Nikodem5/pi-toolbelt",
@@ -14,9 +14,8 @@
   "pi": { "extensions": ["./src/extension.ts"] },
   "scripts": {
     "check": "tsc",
-    "test": "node --test \"test/**/*.test.ts\"",
+    "test": "node --test \"test/*.test.ts\"",
     "report": "node src/report.ts",
-    "install:factory": "node skills/factory/scripts/install.ts",
     "bench:prefix": "node bench/t3-prefix.ts"
   },
   "peerDependencies": { "@earendil-works/pi-coding-agent": "*" },

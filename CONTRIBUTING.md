@@ -4,7 +4,7 @@ New tools, ideas, bug reports and experiments are welcome. For anything bigger t
 
 ## The main rule
 
-Every tool needs a reason: a real problem in Pi that it solves. Explain it in the tool's guide in `docs/`, along with when it doesn't help.
+Every tool needs a reason: a real problem that it solves for a model running in Pi. Explain it in the tool's guide in `docs/`, along with when it doesn't help.
 
 If your change claims to make Pi cheaper, faster or better, measure it:
 
@@ -32,7 +32,6 @@ To use your copy in Pi, run `pi install` with the path to the folder. The benchm
 | Folder | Contents |
 |---|---|
 | `src/` | The extension and its tools |
-| `skills/` | The factory: its skills and the script that runs it |
 | `test/` | Unit tests, and integration tests with the real Pi against fake servers |
 | `bench/` | Live benchmarks |
 | `GLOSSARY.md` | The words this project uses. Use them in code, docs and issues |
